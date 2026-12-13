@@ -24,7 +24,7 @@ export function Hero({ technologies = [] }) {
               {t('heroRole')}
             </h1>
             <div className="space-y-2 text-sm sm:text-base min-[2200px]:text-lg">
-              <p className="font-medium text-text">Python · Django · Docker · Linux</p>
+              <p className="font-medium text-text">Python · Django · PostgreSQL · Docker · Linux</p>
               <p className="max-w-xl text-muted">{t('heroDescription')}</p>
             </div>
           </div>
@@ -56,6 +56,12 @@ export function Hero({ technologies = [] }) {
               </svg>
               {t('downloadCv')}
             </button>
+            <a
+              href="/#contact"
+              className="interactive-lift inline-flex items-center gap-2 rounded-md border border-border-strong bg-card/70 px-5 py-2.5 text-sm font-semibold text-text hover:border-accent hover:text-accent"
+            >
+              {t('navContact')}
+            </a>
           </div>
 
           {mainTechs.length > 0 && (

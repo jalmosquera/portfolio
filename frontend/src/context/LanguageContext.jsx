@@ -5,7 +5,7 @@ import { LanguageContext } from './language-context'
 function initialLanguage() {
   const saved = localStorage.getItem('portfolio-language')
   if (saved === 'en' || saved === 'es') return saved
-  return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
+  return 'es'
 }
 
 export function LanguageProvider({ children }) {
