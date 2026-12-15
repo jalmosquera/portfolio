@@ -3,6 +3,7 @@ import { APP_ROUTES } from '../config/routes'
 
 const VISITOR_KEY = 'portfolio_analytics_visitor'
 const SESSION_KEY = 'portfolio_analytics_session'
+const OPT_OUT_KEY = 'portfolio_analytics_opt_out'
 const recentEvents = new Map()
 let sessionPromise
 let lastActivity = Date.now()
@@ -16,6 +17,26 @@ function readStorage(storageName, key) {
 
 function writeStorage(storageName, key, value) {
   try { window[storageName].setItem(key, value) } catch { /* Privacy settings may disable storage. */ }
+}
+
+function removeStorage(storageName, key) {
+  try { window[storageName].removeItem(key) } catch { /* Privacy settings may disable storage. */ }
+}
+
+export function isAnalyticsOptedOut() {
+  return readStorage('localStorage', OPT_OUT_KEY) === '1'
+}
+
+export function setAnalyticsOptOut(optedOut) {
+  if (optedOut) writeStorage('localStorage', OPT_OUT_KEY, '1')
+  else removeStorage('localStorage', OPT_OUT_KEY)
+  return isAnalyticsOptedOut()
+}
+
+function applyOptOutQueryParam() {
+  const value = new URLSearchParams(window.location.search).get('analytics_opt_out')
+  if (value === '1') setAnalyticsOptOut(true)
+  else if (value === '0') setAnalyticsOptOut(false)
 }
 
 function randomId() {
@@ -97,6 +118,8 @@ async function ensureSession() {
 }
 
 export async function trackEvent(eventType, { path = window.location.pathname, target = '' } = {}) {
+  applyOptOutQueryParam()
+  if (isAnalyticsOptedOut()) return
   if (window.location.pathname === APP_ROUTES.analytics) return
   const key = `${eventType}:${path}:${target}`
   const now = Date.now()
