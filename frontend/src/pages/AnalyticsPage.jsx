@@ -7,6 +7,7 @@ import { AnalyticsKpiCard } from '../components/analytics/AnalyticsKpiCard'
 import { AnalyticsLineChart } from '../components/analytics/AnalyticsLineChart'
 import { AnalyticsSection } from '../components/analytics/AnalyticsSection'
 import { getAnalyticsSummary } from '../lib/api/analytics'
+import { isAnalyticsOptedOut, setAnalyticsOptOut } from '../lib/analytics/tracker'
 import { APP_ROUTES, getBackendUrl } from '../lib/config/routes'
 
 const PERIODS = { daily: 'Diarias', weekly: 'Semanales', monthly: 'Mensuales' }
@@ -42,6 +43,7 @@ export function AnalyticsPage() {
   const [summary, setSummary] = useState(null)
   const [period, setPeriod] = useState('daily')
   const [status, setStatus] = useState('loading')
+  const [optedOut, setOptedOut] = useState(() => isAnalyticsOptedOut())
 
   useEffect(() => { requestSummary(setSummary, setStatus) }, [])
   const loadSummary = () => requestSummary(setSummary, setStatus)
@@ -93,8 +95,12 @@ export function AnalyticsPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Analítica privada</p>
           <h1 className="mt-3 text-3xl font-bold text-text sm:text-4xl">Rendimiento del portfolio</h1>
           <p className="mt-3 max-w-2xl text-muted">Resumen agregado sin almacenar direcciones IP ni información personal de los visitantes.</p>
+          <p className="mt-2 text-sm text-muted">{optedOut ? 'Este navegador está excluido y no cuenta visitas.' : 'Este navegador sí cuenta visitas.'}</p>
         </div>
-        <button type="button" onClick={loadSummary} className="self-start rounded-md border border-border px-4 py-2 text-sm font-medium text-muted hover:border-accent/60 hover:text-text sm:self-auto">Actualizar</button>
+        <div className="flex flex-wrap gap-2 self-start sm:self-auto">
+          <button type="button" onClick={() => setOptedOut(setAnalyticsOptOut(!optedOut))} className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted hover:border-accent/60 hover:text-text">{optedOut ? 'Reactivar este navegador' : 'Excluir este navegador'}</button>
+          <button type="button" onClick={loadSummary} className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted hover:border-accent/60 hover:text-text">Actualizar</button>
+        </div>
       </header>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
